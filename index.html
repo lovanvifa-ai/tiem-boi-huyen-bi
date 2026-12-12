@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIỆM BÓI HUYỀN BÍ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100d20;color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;text-align:center;
+ background:linear-gradient(120deg,#241448,#60338b);
+ border-bottom:2px solid #d8ad55;
+}
+h1{color:#f5d58a;margin:5px}
+main{padding:14px;max-width:650px;margin:auto}
+.room{
+ background:radial-gradient(circle,#593c76,#171126 70%);
+ border:1px solid #a982c5;border-radius:18px;
+ padding:20px;text-align:center;min-height:260px;
+}
+.orb{font-size:65px;animation:glow 2s infinite alternate}
+@keyframes glow{
+ from{filter:drop-shadow(0 0 5px #a86bff)}
+ to{filter:drop-shadow(0 0 25px #e8bfff)}
+}
+.teller{font-size:70px;margin:5px}
+.dialogue{
+ background:#281d3b;padding:14px;
+ border-radius:12px;min-height:65px;
+ line-height:1.5;margin-top:10px;
+}
+.panel{
+ background:#211a32;padding:15px;
+ border-radius:15px;margin-top:14px;
+}
+input,select{
+ width:100%;padding:13px;margin:7px 0;
+ border:1px solid #8065a0;border-radius:9px;
+ background:#171326;color:white;font-size:16px;
+}
+button{
+ padding:12px;border:0;border-radius:9px;
+ background:#d4a84e;color:#21152b;
+ font-weight:bold;font-size:15px;
+ margin:4px;cursor:pointer;
+}
+button.secondary{background:#594674;color:white}
+.customer{
+ padding:12px;background:#352849;
+ margin:7px 0;border-radius:9px;
+ display:flex;justify-content:space-between;
+ gap:8px;align-items:center;
+}
+small{color:#d8c4ed}
+</style>
+</head>
+<body>
+<header>
+<h1>🔮 TIỆM BÓI HUYỀN BÍ</h1>
+<div>Hệ thống xem bói TikTok LIVE</div>
+<small>@vitieubao2012</small>
+</header>
+
+<main>
+<section class="room">
+ <div class="orb">🔮</div>
+ <div class="teller">🧙</div>
+ <h2>THẦY BÓI HUYỀN BÍ</h2>
+ <div id="dialogue" class="dialogue">
+  Xin chào! Thầy đang chờ các vị khách đến xem bói.
+ </div>
+</section>
+
+<section class="panel">
+<h3>✨ Khách muốn xem bói</h3>
+<input id="username" placeholder="Tên khách TikTok">
+<select id="question">
+<option value="tình yêu">Xem tình yêu ❤️</option>
+<option value="tương lai">Xem tương lai 🔮</option>
+<option value="công việc">Xem công việc 💼</option>
+<option value="cuộc sống">Xem cuộc sống 🌟</option>
+</select>
+<input id="gift" placeholder="Tên quà (ví dụ: Hoa)">
+<input id="points" type="number" min="0" value="1" placeholder="Giá trị quà">
+<button onclick="addCustomer()">➕ Thêm khách</button>
+<button class="secondary" onclick="toggleAuto()">Tự động: <span id="auto">BẬT</span></button>
+</section>
+
+<section class="panel">
+<h3>👥 Danh sách khách chờ</h3>
+<div id="count">Đang chờ: 0</div>
+<div id="queue"></div>
+<button onclick="nextCustomer()">Gọi khách tiếp theo</button>
+</section>
+
+<section class="panel">
+<h3>🎙️ Người đang xem bói</h3>
+<div id="current">Chưa có khách</div>
+<button onclick="finish()">Hoàn tất lượt xem</button>
+<button class="secondary" onclick="speechToggle()">Bật / tắt giọng đọc</button>
+</section>
+
+<section class="panel">
+<h3>📡 Kết nối TikTok</h3>
+<p id="connection">Chưa kết nối nguồn sự kiện LIVE.</p>
+<small>Chế độ hiện tại là thử nghiệm thủ công. Chưa nhận quà thật từ TikTok.</small>
+</section>
+</main>
+
+<script>
+let customers=[];
+let current=null;
+let auto=true;
+let voice=true;
+
+function addCustomer(){
+ let name=document.getElementById('username').value.trim();
+ let question=document.getElementById('question').value;
+ let gift=document.getElementById('gift').value.trim();
+ let points=Number(document.getElementById('points').value)||0;
+
+ if(!name){alert('Hãy nhập tên khách!');return;}
+
+ customers.push({name,question,gift,points,order:Date.now()});
+ customers.sort((a,b)=>b.points-a.points||a.order-b.order);
+
+ document.getElementById('username').value='';
+ document.getElementById('gift').value='';
+ render();
+
+ if(auto&&!current)nextCustomer();
+}
+
+function render(){
+ document.getElementById('count').innerText=
+ 'Đang chờ: '+customers.length;
+
+ document.getElementById('queue').innerHTML=
+ customers.map((c,i)=>`
+ <div class="customer">
+ <span>${i+1}. ${escapeHTML(c.name)}
+ <br><small>${escapeHTML(c.gift||'Khách')} • ${c.points} điểm</small>
+ </span>
+ <button onclick="removeCustomer(${i})">Xóa</button>
+ </div>`).join('');
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function removeCustomer(i){
+ customers.splice(i,1);render();
+}
+
+function speak(text){
+ document.getElementById('dialogue').innerText=text;
+ if(!voice||!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ let msg=new SpeechSynthesisUtterance(text);
+ msg.lang='vi-VN';msg.rate=0.9;
+ speechSynthesis.speak(msg);
+}
+
+function nextCustomer(){
+ if(current){alert('Hãy hoàn tất lượt hiện tại trước.');return;}
+ if(!customers.length){speak('Thầy đang chờ vị khách tiếp theo.');return;}
+
+ current=customers.shift();
+ document.getElementById('current').innerText=
+ current.name+' - '+current.question;
+
+ render();
+ speak('Thầy chào '+current.name+
+ '. Cảm ơn con đã ghé tiệm bói huyền bí.');
+
+ setTimeout(()=>{
+ if(!current)return;
+ let answer='';
+ if(current.question==='tình yêu')
+ answer='Về tình yêu, con hãy chân thành, biết lắng nghe và đừng vội vàng.';
+ else if(current.question==='tương lai')
+ answer='Tương lai nằm trong những lựa chọn của con hôm nay. Hãy kiên trì với mục tiêu tốt đẹp.';
+ else if(current.question==='công việc')
+ answer='Con hãy tập trung vào mục tiêu, chuẩn bị kỹ càng và cân nhắc trước mỗi quyết định.';
+ else
+ answer='Hãy giữ tâm bình an, sống tích cực và tự tin vào những điều tốt đẹp.';
+ speak(answer);
+ },3500);
+}
+
+function finish(){
+ if(!current)return;
+ let name=current.name;
+ current=null;
+ document.getElementById('current').innerText='Chưa có khách';
+ speak('Cảm ơn '+name+'. Chúc con bình an!');
+ if(auto)setTimeout(nextCustomer,2500);
+}
+
+function toggleAuto(){
+ auto=!auto;
+ document.getElementById('auto').innerText=auto?'BẬT':'TẮT';
+ if(auto&&!current)nextCustomer();
+}
+
+function speechToggle(){
+ voice=!voice;
+ if(!voice&&window.speechSynthesis)speechSynthesis.cancel();
+}
+</script>
+</body>
+</html>
