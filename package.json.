@@ -1,0 +1,13 @@
+
+{
+  "name": "tiem-boi-huyen-bi",
+  "version": "1.0.0",
+  "description": "May chu AI cho Tiem Boi Huyen Bi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
