@@ -1,4 +1,3 @@
-
 const express = require("express");
 const http = require("http");
 const WebSocket = require("ws");
@@ -12,24 +11,25 @@ app.use(express.json());
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 10000;
-const USERNAME = process.env.TIKTOK_USERNAME || "vitieubao2012";
 
 const openai = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   : null;
 
-let liveStatus = "Đang chờ kết nối";
 let queue = [];
 let busy = false;
 
 function broadcast(data) {
-  const message = JSON.stringify(data);
   wss.clients.forEach(client => {
     if (client.readyState === WebSocket.OPEN) {
-      client.send(message);
+      client.send(JSON.stringify(data));
     }
   });
 }
+
+app.get("/", (req, res) => {
+  res.sendFile(__dirname + "/public/index.html");
+});
 
 app.get("/health", (req, res) => {
   res.json({ ok: true, game: "Tiệm Bói Huyền Bí 3D" });
@@ -37,40 +37,23 @@ app.get("/health", (req, res) => {
 
 app.get("/api/status", (req, res) => {
   res.json({
-    liveStatus,
-    username: USERNAME,
-    autoMode: true,
+    liveStatus: "Máy chủ đang chạy",
     queueLength: queue.length,
     aiReady: !!openai
   });
 });
 
-app.post("/api/ask", async (req, res) => {
+app.post("/api/ask", (req, res) => {
   const question = String(req.body.question || "").slice(0, 500);
   const nickname = String(req.body.nickname || "Khách").slice(0, 40);
 
   if (!question.trim()) {
-    return res.status(400).json({ error: "Chưa có câu hỏi" });
+    return res.status(400).json({ error: "Bạn chưa nhập câu hỏi" });
   }
 
-  queue.push({ nickname, question, priority: false });
-  broadcast({ type: "queue", length: queue.length });
-
-  res.json({ ok: true, message: "Đã nhận câu hỏi" });
-});
-
-app.post("/api/gift", (req, res) => {
-  const nickname = String(req.body.nickname || "Khách").slice(0, 40);
-  const gift = String(req.body.gift || "Quà tặng").slice(0, 60);
-
-  queue.unshift({
-    nickname,
-    question: "Hãy cảm ơn vì món quà " + gift,
-    priority: true
-  });
-
-  broadcast({ type: "gift", nickname, gift });
-  res.json({ ok: true });
+  queue.push({ question, nickname });
+  res.json({ ok: true, message: "Đã nhận câu hỏi của " + nickname });
+  processQueue();
 });
 
 async function processQueue() {
@@ -81,21 +64,21 @@ async function processQueue() {
 
   try {
     let answer = "Xin chào " + item.nickname +
-      "! Chào mừng bạn đến với Tiệm Bói Huyền Bí.";
+      "! Chúc bạn có một ngày thật may mắn.";
 
     if (openai) {
-      const response = await openai.chat.completions.create({
+      const result = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: "Bạn là thầy bói trẻ trong game Tiệm Bói Huyền Bí. Trả lời tiếng Việt ngắn gọn, vui vẻ, huyền bí. Chỉ xem bói giải trí, không khẳng định tương lai."
+            content: "Bạn là thầy bói trẻ vui vẻ trong game Tiệm Bói Huyền Bí. Trả lời tiếng Việt ngắn gọn, chỉ xem bói giải trí, không khẳng định tương lai."
           },
           { role: "user", content: item.question }
         ]
       });
 
-      answer = response.choices[0].message.content || answer;
+      answer = result.choices[0].message.content || answer;
     }
 
     broadcast({
@@ -106,7 +89,7 @@ async function processQueue() {
   } catch (error) {
     broadcast({
       type: "error",
-      message: "AI đang gặp lỗi. Vui lòng kiểm tra API key."
+      message: "AI đang gặp lỗi, hãy kiểm tra API Key."
     });
   }
 
@@ -114,8 +97,6 @@ async function processQueue() {
   setTimeout(processQueue, 1000);
 }
 
-setInterval(processQueue, 1000);
-
-server.listen(PORT, () => {
-  console.log("Game đang chạy tại cổng " + PORT);
+server.listen(PORT, "0.0.0.0", () => {
+  console.log("Tiệm Bói Huyền Bí đang chạy ở cổng " + PORT);
 });
