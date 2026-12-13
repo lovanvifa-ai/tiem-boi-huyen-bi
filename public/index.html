@@ -1,1 +1,411 @@
 
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiệm Bói Huyền Bí 3D</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10051e;color:#fff;
+ font-family:Arial,sans-serif;
+}
+button{cursor:pointer;font-weight:bold}
+.top{
+ text-align:center;padding:14px 8px;
+ background:linear-gradient(90deg,#230b42,#681c9c,#230b42);
+ border-bottom:2px solid #e9b84c;
+}
+.top h1{
+ margin:0;color:#ffe58a;font-size:clamp(24px,4vw,43px);
+ text-shadow:0 0 15px #ff9d00;
+}
+.top p{margin:7px 0 0;color:#ffd77d}
+.live{
+ display:inline-block;background:#250d32;
+ border:1px solid #e8b64d;border-radius:20px;
+ padding:6px 14px;margin-top:8px;color:#7cff9b;
+}
+.layout{
+ display:grid;grid-template-columns:230px 1fr 250px;
+ gap:12px;padding:12px;max-width:1500px;margin:auto;
+}
+.panel{
+ background:linear-gradient(150deg,#30104c,#170922);
+ border:1px solid #a66bdf;border-radius:15px;
+ padding:12px;box-shadow:0 0 15px #681b9b55;
+}
+.panel h3{
+ margin:0 0 12px;color:#ffdc75;
+ border-bottom:1px solid #8e54a9;padding-bottom:9px;
+}
+.person{
+ display:flex;align-items:center;gap:8px;
+ padding:9px 5px;border-bottom:1px solid #ffffff20;
+ font-size:14px;
+}
+.avatar{
+ width:35px;height:35px;border-radius:50%;
+ background:linear-gradient(135deg,#f5c5ff,#8242bd);
+ display:grid;place-items:center;font-size:22px;
+ flex-shrink:0;
+}
+.small{font-size:12px;color:#d7bce9}
+.center{min-width:0}
+.stage{
+ position:relative;overflow:hidden;min-height:490px;
+ border:2px solid #bd8b43;border-radius:20px;
+ background:
+ radial-gradient(ellipse at 50% 48%,#8133a8 0%,#35104f 40%,transparent 70%),
+ linear-gradient(180deg,#160b32,#351047 65%,#12091c);
+ text-align:center;
+}
+.stage:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-radial-gradient(circle at 50% 48%,
+ transparent 0 55px,#e7ae4820 57px 59px);
+ animation:rotate 35s linear infinite;
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.moon{
+ position:absolute;right:8%;top:12%;font-size:55px;
+ filter:drop-shadow(0 0 20px #b7bfff);
+}
+.dragon{
+ position:absolute;top:28%;font-size:65px;
+ filter:drop-shadow(0 0 10px #ffb638);
+}
+.dragon.left{left:3%}
+.dragon.right{right:3%;transform:scaleX(-1)}
+.wizard{
+ position:relative;z-index:2;padding-top:35px;
+ font-size:clamp(75px,12vw,125px);
+ text-shadow:0 0 25px #dca5ff;
+ animation:bob 3s ease-in-out infinite;
+}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.wizard-name{
+ color:#ffe18a;font-weight:bold;font-size:20px;
+ text-shadow:0 0 10px #ffb52b;
+}
+.crystal-wrap{
+ position:relative;margin:0 auto;width:145px;height:145px;
+ display:grid;place-items:center;
+}
+.crystal{
+ width:112px;height:112px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff,#e7aaff 10%,#9137e9 35%,#2c075b 75%);
+ border:4px solid #f3d28a;
+ box-shadow:0 0 18px #d67aff,0 0 45px #9d39ff, inset 0 0 22px #fff;
+ display:grid;place-items:center;font-size:42px;
+ animation:glow 2s ease-in-out infinite alternate;
+}
+@keyframes glow{
+ to{box-shadow:0 0 35px #fff,0 0 70px #b83cff,inset 0 0 30px #fff}
+}
+.stage-message{
+ position:relative;z-index:2;margin:8px auto;
+ max-width:90%;color:#ffe6a3;font-size:14px;
+}
+.queue-line{
+ display:flex;justify-content:center;gap:7px;
+ margin:15px auto 5px;flex-wrap:wrap;position:relative;z-index:2;
+}
+.waiter{
+ background:#210d36;border:1px solid #a76bd3;
+ padding:7px 10px;border-radius:12px;font-size:12px;
+}
+.current{
+ margin:12px auto 10px;max-width:500px;
+ background:#210d3be8;border:1px solid #e5b957;
+ padding:12px;border-radius:14px;position:relative;z-index:2;
+}
+.current strong{color:#ffe27c}
+.controls{
+ display:flex;justify-content:center;gap:9px;
+ flex-wrap:wrap;padding:12px;
+}
+.btn{
+ border:1px solid #ffdb79;border-radius:12px;
+ padding:12px 16px;color:#fff;
+ background:linear-gradient(135deg,#963de0,#4b1679);
+ box-shadow:0 0 12px #9e49dc55;
+}
+.btn.gold{background:linear-gradient(135deg,#ffdc78,#a85a09);color:#321300}
+.btn.red{background:linear-gradient(135deg,#a72d57,#64122f)}
+.btn:active{transform:scale(.97)}
+input{
+ width:100%;padding:11px;border-radius:9px;
+ border:1px solid #9d6ac2;background:#180b27;
+ color:white;margin:5px 0 9px;
+}
+.chat{
+ max-height:180px;overflow:auto;font-size:13px;
+ color:#f5d9ff;line-height:1.6;
+}
+.chat div{border-bottom:1px solid #ffffff18;padding:5px 0}
+.stat{
+ display:flex;justify-content:space-between;
+ padding:8px 0;border-bottom:1px solid #ffffff20;
+}
+footer{text-align:center;color:#b99bcf;padding:15px;font-size:12px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr 1fr}
+ .center{grid-column:1/-1;grid-row:1}
+ .stage{min-height:450px}
+}
+@media(max-width:520px){
+ .layout{display:flex;flex-direction:column;padding:7px}
+ .stage{min-height:440px}
+ .dragon{font-size:42px}
+ .moon{font-size:40px}
+ .panel{width:100%}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .layout{grid-template-columns:190px 1fr 210px}
+ .stage{min-height:350px}
+ .wizard{font-size:75px;padding-top:12px}
+ .crystal-wrap{height:115px}
+ .crystal{width:85px;height:85px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <h1>🔮 TIỆM BÓI HUYỀN BÍ 3D 🔮</h1>
+ <p>✦ XEM BÓI • GIẢI ĐÁP • KHÁM PHÁ VẬN MAY ✦</p>
+ <div class="live" id="liveStatus">🔴 Đang kiểm tra kết nối...</div>
+</header>
+
+<main class="layout">
+
+<section class="panel">
+ <h3>🎁 DANH SÁCH CHỜ</h3>
+ <div class="stat"><span>Khách đang chờ</span><strong id="queueCount">0</strong></div>
+ <div id="queueList"><p class="small">Chưa có khách xếp hàng</p></div>
+ <button class="btn gold" style="width:100%;margin-top:12px" onclick="nextGuest()">📣 Gọi khách tiếp theo</button>
+ <button class="btn red" style="width:100%;margin-top:8px" onclick="clearQueue()">Xóa hàng chờ</button>
+</section>
+
+<section class="center">
+ <div class="stage">
+  <div class="moon">🌕</div>
+  <div class="dragon left">🐉</div>
+  <div class="dragon right">🐉</div>
+  <div class="wizard">🧙🏻‍♂️</div>
+  <div class="wizard-name">ÔNG TIÊN HUYỀN BÍ</div>
+  <div class="crystal-wrap">
+   <div class="crystal">☯️</div>
+  </div>
+  <div class="stage-message" id="stageMessage">
+   ✨ Chào mừng đến với Tiệm Bói Huyền Bí! ✨
+  </div>
+  <div class="queue-line" id="stageQueue">
+   <span class="waiter">👦 Đang chờ khách...</span>
+  </div>
+  <div class="current">
+   <strong>🔮 KHÁCH ĐANG XEM BÓI</strong>
+   <div id="currentName" style="font-size:20px;margin:8px">Chưa có khách</div>
+   <div id="currentQuestion" class="small">Đang chờ người được gọi lên</div>
+   <div id="fortuneAnswer" style="margin-top:9px;color:#ffe4a1"></div>
+  </div>
+ </div>
+
+ <div class="controls">
+  <button class="btn gold" onclick="nextGuest()">🔮 Bắt đầu xem bói</button>
+  <button class="btn" onclick="tellFortune()">✨ Xin lời tiên đoán</button>
+  <button class="btn" onclick="finishGuest()">✅ Kết thúc lượt</button>
+  <button class="btn" id="autoButton" onclick="toggleAuto()">▶ Tự động: Tắt</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h3>👑 TOP NGƯỜI TẶNG QUÀ</h3>
+ <div id="topList" class="small">Chưa có dữ liệu quà</div>
+ <h3 style="margin-top:18px">🌟 KHÁCH HIỆN TẠI</h3>
+ <div id="guestInfo" class="small">Chưa có khách</div>
+ <h3 style="margin-top:18px">💬 TRÒ CHUYỆN LIVE</h3>
+ <div class="chat" id="chat">
+  <div>🔮 Ông tiên: Chào mừng mọi người đến xem bói!</div>
+ </div>
+ <h3 style="margin-top:15px">🧪 THỬ NGHIỆM</h3>
+ <input id="testName" placeholder="Tên khách thử nghiệm">
+ <button class="btn" style="width:100%" onclick="testGift()">🎁 Thêm khách thử</button>
+</section>
+
+</main>
+
+<footer>Tiệm Bói Huyền Bí 3D • Xem bói chỉ mang tính giải trí</footer>
+
+<script>
+let queue=[];
+let currentGuest=null;
+let autoMode=false;
+let autoTimer=null;
+let topDonors={};
+
+const $=id=>document.getElementById(id);
+
+function chatMessage(message){
+ const div=document.createElement("div");
+ div.textContent=message;
+ $("chat").prepend(div);
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="vi-VN";
+ utterance.rate=0.88;
+ utterance.pitch=0.78;
+ speechSynthesis.speak(utterance);
+}
+
+function render(data){
+ queue=data.queue||[];
+ currentGuest=data.currentGuest||null;
+ $("queueCount").textContent=queue.length;
+
+ $("queueList").innerHTML=queue.length
+ ?queue.map((g,i)=>`
+ <div class="person">
+  <div class="avatar">👤</div>
+  <div style="flex:1">${i+1}. ${escapeHTML(g.username)}</div>
+  <strong>💎 ${Number(g.diamonds)||0}</strong>
+ </div>`).join("")
+ :'<p class="small">Chưa có khách xếp hàng</p>';
+
+ $("stageQueue").innerHTML=queue.slice(0,5).map((g,i)=>
+ `<span class="waiter">👤 ${escapeHTML(g.username)}</span>`
+ ).join("")||'<span class="waiter">👦 Đang chờ khách...</span>';
+
+ if(currentGuest){
+  $("currentName").textContent=currentGuest.username;
+  $("currentQuestion").textContent=currentGuest.question||"Đang chờ lời tiên đoán...";
+  $("guestInfo").textContent=currentGuest.username+" • "+(currentGuest.giftName||"Khách")+
+   " • 💎 "+(currentGuest.diamonds||0);
+ }else{
+  $("currentName").textContent="Chưa có khách";
+  $("currentQuestion").textContent="Đang chờ người được gọi lên";
+  $("guestInfo").textContent="Chưa có khách";
+ }
+ $("liveStatus").textContent=data.tiktokStatus==="connected"
+ ?"🟢 TikTok đã kết nối"
+ :"🟠 TikTok: "+(data.tiktokStatus||"Chưa kết nối");
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+async function api(path,body){
+ const response=await fetch(path,{
+  method:body?"POST":"GET",
+  headers:{"Content-Type":"application/json"},
+  body:body?JSON.stringify(body):undefined
+ });
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||data.message||"Có lỗi máy chủ");
+ return data;
+}
+
+async function refresh(){
+ try{
+  const data=await api("/api/status");
+  render(data);
+ }catch(e){
+  $("liveStatus").textContent="🔴 Không kết nối được máy chủ";
+ }
+}
+
+async function nextGuest(){
+ try{
+  const data=await api("/api/next",{});
+  if(data.currentGuest){
+   $("stageMessage").textContent="✨ Mời "+data.currentGuest.username+" lên xem bói!";
+   $("fortuneAnswer").textContent="";
+   chatMessage("🔔 Mời "+data.currentGuest.username+" lên xem bói!");
+   speak("Xin mời "+data.currentGuest.username+" bước lên. Quả cầu huyền bí đang chờ bạn.");
+  }else{
+   $("stageMessage").textContent="Hiện chưa có khách trong hàng chờ.";
+  }
+  await refresh();
+ }catch(e){alert(e.message)}
+}
+
+async function finishGuest(){
+ try{
+  await api("/api/finish",{});
+  $("fortuneAnswer").textContent="";
+  $("stageMessage").textContent="✨ Lượt xem bói đã kết thúc!";
+  chatMessage("✨ Một lượt xem bói đã hoàn thành!");
+  await refresh();
+ }catch(e){alert(e.message)}
+}
+
+async function clearQueue(){
+ if(!confirm("Bạn muốn xóa toàn bộ hàng chờ?"))return;
+ try{await api("/api/clear",{});await refresh()}
+ catch(e){alert(e.message)}
+}
+
+async function tellFortune(){
+ if(!currentGuest){
+  alert("Hãy gọi khách lên trước!");
+  return;
+ }
+ const question=currentGuest.question||"Hãy xem vận may hôm nay cho tôi.";
+ $("fortuneAnswer").textContent="🔮 Quả cầu đang tiên đoán...";
+ try{
+  const data=await api("/api/fortune",{question:
+   "Tên khách: "+currentGuest.username+". Câu hỏi: "+question+
+   ". Hãy đưa ra lời tiên đoán vui vẻ, huyền bí, bằng tiếng Việt."});
+  const answer=data.answer||"Quả cầu chưa có câu trả lời.";
+  $("fortuneAnswer").textContent=answer;
+  $("stageMessage").textContent="✨ Lời tiên đoán dành cho "+currentGuest.username;
+  chatMessage("🔮 "+currentGuest.username+": "+answer);
+  speak(answer);
+ }catch(e){
+  $("fortuneAnswer").textContent="AI chưa trả lời được: "+e.message;
+ }
+}
+
+function toggleAuto(){
+ autoMode=!autoMode;
+ $("autoButton").textContent=autoMode?"⏸ Tự động: Bật":"▶ Tự động: Tắt";
+ if(autoMode){
+  chatMessage("🤖 Đã bật chế độ tự động gọi khách.");
+  autoTimer=setInterval(async()=>{
+   if(!currentGuest && queue.length){
+    await nextGuest();
+   }
+  },5000);
+ }else{
+  clearInterval(autoTimer);
+  chatMessage("⏸ Đã tắt chế độ tự động.");
+ }
+}
+
+async function testGift(){
+ const username=$("testName").value.trim()||"Khách thử nghiệm";
+ try{
+  await api("/api/gift",{
+   username,giftName:"Quà thử nghiệm",diamonds:100
+  });
+  chatMessage("🎁 "+username+" đã vào hàng chờ!");
+  $("testName").value="";
+  await refresh();
+ }catch(e){alert(e.message)}
+}
+
+refresh();
+setInterval(refresh,3000);
+</script>
+</body>
+</html>
