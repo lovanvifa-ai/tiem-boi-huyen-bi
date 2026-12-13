@@ -7,271 +7,59 @@
 <title>Tiệm Bói Huyền Bí 3D</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#10071f;color:#fff;
- font-family:Arial,sans-serif;
-}
-header{
- text-align:center;padding:18px;
- background:linear-gradient(120deg,#260b48,#10071f);
- border-bottom:1px solid #bd8b37;
-}
-h1{color:#ffd879;margin:5px;font-size:25px}
-.gold{color:#ffd879}
-.status{font-size:13px;color:#b9a4d4}
-.container{max-width:850px;margin:auto;padding:12px}
-.scene{
- position:relative;overflow:hidden;text-align:center;
- min-height:300px;border:1px solid #a77b36;
- border-radius:20px;
- background:radial-gradient(ellipse,#563078,#190b30 65%,#090510);
- padding:20px 10px;
-}
-.wizard{
- font-size:95px;
- animation:float 3s ease-in-out infinite;
- filter:drop-shadow(0 0 18px #c18aff);
-}
-@keyframes float{
- 0%,100%{transform:translateY(0)}
- 50%{transform:translateY(-14px)}
-}
-.crystal{
- font-size:65px;
- animation:glow 2s infinite alternate;
-}
-@keyframes glow{
- from{filter:drop-shadow(0 0 5px #b87aff)}
- to{filter:drop-shadow(0 0 30px #ffe08a)}
-}
-.dragon{font-size:38px;position:absolute;right:15px;top:35px;
- animation:fly 4s infinite alternate}
-@keyframes fly{
- from{transform:translateX(0) rotate(-8deg)}
- to{transform:translateX(-25px) rotate(8deg)}
-}
-.scene h2{color:#ffdb85}
-.panel{
- background:#20132f;border:1px solid #68458a;
- border-radius:14px;padding:14px;margin-top:12px;
-}
-.panel h3{color:#ffd879;margin:0 0 12px}
-button{
- border:0;border-radius:10px;padding:12px;
- font-weight:bold;color:#fff;cursor:pointer;
- background:linear-gradient(120deg,#8145b8,#542477);
-}
-button:active{transform:scale(.97)}
-.buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.green{background:linear-gradient(120deg,#168b61,#07543e)}
-.red{background:linear-gradient(120deg,#bd4242,#792323)}
-.goldbtn{background:linear-gradient(120deg,#c28c30,#80551b)}
-input{
- width:100%;padding:13px;border-radius:9px;
- border:1px solid #80629c;background:#120b20;
- color:white;margin:7px 0;
-}
-.row{display:flex;justify-content:space-between;gap:8px}
-.list{
- max-height:160px;overflow:auto;
- background:#140d20;border-radius:9px;padding:10px;
- font-size:14px;line-height:1.8;
-}
-#answer{color:#ffe49b;min-height:55px;line-height:1.6}
-.small{font-size:12px;color:#bda9cf}
-footer{text-align:center;padding:18px;color:#9e88b2}
+body{margin:0;background:#10091e;color:#fff;font-family:Arial;text-align:center}
+header{padding:18px;background:#211333;color:#f5d68b;font-size:23px;font-weight:bold}
+#scene{height:55vh;min-height:300px;background:radial-gradient(circle,#54316b,#10091e);display:flex;align-items:center;justify-content:center}
+.wizard{font-size:110px;animation:float 2s infinite ease-in-out}
+@keyframes float{50%{transform:translateY(-15px)}}
+.panel{padding:18px}
+input{width:90%;padding:14px;border-radius:12px;border:1px solid #b88bff;background:#211333;color:white;font-size:16px}
+button{padding:13px 22px;margin:10px;border:0;border-radius:12px;background:#c99b52;color:#160d20;font-weight:bold}
+#answer{margin:15px;padding:16px;background:#211333;border-radius:12px;min-height:60px}
 </style>
 </head>
 <body>
-<header>
-<h1>🔮 TIỆM BÓI HUYỀN BÍ 3D</h1>
-<div class="status" id="liveStatus">Đang kiểm tra kết nối LIVE...</div>
-</header>
-
-<div class="container">
-
-<div class="scene">
-<div class="dragon">🐉</div>
-<div class="wizard">🧙🏻‍♂️</div>
-<div class="crystal">🔮</div>
-<h2>ÔNG TIÊN HUYỀN BÍ</h2>
-<div class="small">Cánh cổng vận mệnh đã mở...</div>
+<header>🔮 TIỆM BÓI HUYỀN BÍ 3D</header>
+<div id="scene">
+  <div class="wizard">🧙‍♂️</div>
 </div>
-
 <div class="panel">
-<h3>✨ KHÁCH ĐANG ĐƯỢC XEM BÓI</h3>
-<div id="currentGuest" class="gold">Đang chờ khách...</div>
-<div id="answer">Lời tiên tri sẽ xuất hiện tại đây.</div>
+  <h3>✨ Thầy bói trẻ đang chờ bạn</h3>
+  <input id="question" placeholder="Nhập câu hỏi xem bói...">
+  <br>
+  <button onclick="ask()">🔮 Xem bói</button>
+  <div id="answer">Quả cầu pha lê đang chờ câu hỏi của bạn...</div>
+  <p id="status">Đang kiểm tra máy chủ...</p>
 </div>
-
-<div class="panel">
-<h3>🎮 ĐIỀU KHIỂN GAME</h3>
-<div class="buttons">
-<button class="green" onclick="nextGuest()">📢 GỌI KHÁCH</button>
-<button class="goldbtn" onclick="fortune()">🔮 XEM BÓI</button>
-<button class="red" onclick="finishGuest()">KẾT THÚC LƯỢT</button>
-<button onclick="clearQueue()">🗑 XÓA HÀNG ĐỢI</button>
-</div>
-</div>
-
-<div class="panel">
-<h3>💬 NHẬP CÂU HỎI</h3>
-<input id="question" placeholder="Nhập câu hỏi muốn xem bói...">
-<button class="goldbtn" style="width:100%" onclick="fortune()">GỬI CÂU HỎI</button>
-</div>
-
-<div class="panel">
-<h3>👥 DANH SÁCH KHÁCH XẾP HÀNG</h3>
-<div id="queue" class="list">Chưa có khách.</div>
-</div>
-
-<div class="panel">
-<h3>🎁 QUÀ TẶNG TikTok LIVE</h3>
-<div id="giftList" class="list">Đang chờ quà tặng...</div>
-<button style="width:100%;margin-top:8px" onclick="testGift()">🎁 THỬ QUÀ TẶNG</button>
-</div>
-
-<div class="panel">
-<h3>🎙 GIỌNG ĐỌC TIÊN TRI</h3>
-<div class="row">
-<button class="green" onclick="speakAnswer()">🔊 ĐỌC LẠI</button>
-<button class="red" onclick="stopVoice()">TẮT GIỌNG</button>
-</div>
-<p class="small">Sử dụng giọng tiếng Việt có sẵn trên thiết bị.</p>
-</div>
-
-<div class="panel">
-<h3>⚙️ VẬN HÀNH TỰ ĐỘNG</h3>
-<div class="row">
-<span id="autoStatus">Đang tắt</span>
-<button id="autoBtn" class="green" onclick="toggleAuto()">BẬT TỰ ĐỘNG</button>
-</div>
-</div>
-
-</div>
-<footer>🔮 TIỆM BÓI HUYỀN BÍ 3D</footer>
-
 <script>
-let current=null;
-let lastAnswer="";
-let autoMode=false;
-let busy=false;
-let pollTimer=null;
-
-async function api(url,method="GET",data=null){
- const options={method,headers:{"Content-Type":"application/json"}};
- if(data) options.body=JSON.stringify(data);
- const response=await fetch(url,options);
- if(!response.ok) throw new Error("Lỗi máy chủ: "+response.status);
- return response.json();
-}
-
-function showError(e){
- document.getElementById("answer").textContent="⚠️ "+e.message;
-}
-
-async function refresh(){
+async function ask(){
+ const question=document.getElementById("question").value;
+ if(!question.trim())return;
+ document.getElementById("answer").innerText="Thầy bói đang xem quả cầu pha lê...";
  try{
-  const data=await api("/api/status");
-  document.getElementById("liveStatus").textContent=
-   "🟢 Máy chủ: "+(data.status||"Online")+
-   " | TikTok: "+(data.tiktokStatus||"Đang kiểm tra");
-  current=data.currentGuest;
-  document.getElementById("currentGuest").textContent=
-   current?(current.username||current.nickname||current.uniqueId||"Khách LIVE"):"Đang chờ khách...";
-  const q=data.queue||[];
-  document.getElementById("queue").innerHTML=q.length?
-   q.map((x,i)=>(i+1)+". "+(x.username||x.nickname||x.uniqueId||"Khách")).join("<br>"):
-   "Chưa có khách.";
+  const r=await fetch("/api/ask",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question,nickname:"Khách"})
+  });
+  const d=await r.json();
+  document.getElementById("answer").innerText=d.message||d.error;
  }catch(e){
-  document.getElementById("liveStatus").textContent="🔴 Chưa kết nối được máy chủ";
+  document.getElementById("answer").innerText="Không kết nối được máy chủ.";
  }
 }
-
-async function nextGuest(){
+async function check(){
  try{
-  const data=await api("/api/next","POST",{});
-  if(data.currentGuest) current=data.currentGuest;
-  await refresh();
- }catch(e){showError(e)}
-}
-
-async function fortune(){
- if(busy)return;
- busy=true;
- try{
-  const question=document.getElementById("question").value;
-  const data=await api("/api/fortune","POST",{
-   question,
-   username:current?.username||"Khách LIVE"
-  });
-  lastAnswer=data.answer||data.message||"Vận mệnh đang được giải mã.";
-  document.getElementById("answer").textContent=lastAnswer;
-  speakAnswer();
- }catch(e){showError(e)}
- finally{busy=false}
-}
-
-async function finishGuest(){
- try{
-  await api("/api/finish","POST",{});
-  current=null;
-  await refresh();
- }catch(e){showError(e)}
-}
-
-async function clearQueue(){
- if(!confirm("Bạn có chắc muốn xóa hàng đợi?"))return;
- try{
-  await api("/api/clear","POST",{});
-  await refresh();
- }catch(e){showError(e)}
-}
-
-async function testGift(){
- try{
-  const data=await api("/api/gift","POST",{
-   username:"Khách thử nghiệm",
-   giftName:"Hoa hồng",
-   giftCount:1
-  });
-  document.getElementById("giftList").innerHTML=
-   "🎁 Đã gửi thử sự kiện quà tặng.";
-  await refresh();
- }catch(e){showError(e)}
-}
-
-function speakAnswer(){
- if(!lastAnswer)return;
- if(!("speechSynthesis" in window)){
-  showError(new Error("Thiết bị không hỗ trợ đọc giọng nói"));
-  return;
+  const r=await fetch("/api/status");
+  const d=await r.json();
+  document.getElementById("status").innerText=
+   "Máy chủ: "+d.liveStatus+" | Hàng đợi: "+d.queueLength;
+ }catch(e){
+  document.getElementById("status").innerText="Chưa kết nối máy chủ";
  }
- speechSynthesis.cancel();
- const msg=new SpeechSynthesisUtterance(lastAnswer);
- msg.lang="vi-VN";
- msg.rate=.85;
- msg.pitch=.8;
- const voices=speechSynthesis.getVoices();
- const voice=voices.find(v=>v.lang.toLowerCase().startsWith("vi"));
- if(voice)msg.voice=voice;
- speechSynthesis.speak(msg);
 }
-
-function stopVoice(){
- if("speechSynthesis" in window)speechSynthesis.cancel();
-}
-
-function toggleAuto(){
- autoMode=!autoMode;
- document.getElementById("autoStatus").textContent=
-  autoMode?"🟢 Đang bật":"🔴 Đang tắt";
- document.getElementById("autoBtn").textContent=
-  autoMode?"TẮT TỰ ĐỘNG":"BẬT TỰ ĐỘNG";
-}
-
-setInterval(refresh,3000);
-refresh();
+check();
+setInterval(check,5000);
 </script>
 </body>
 </html>
