@@ -1,16 +1,19 @@
 
 {
   "name": "tiem-boi-huyen-bi-3d",
-  "version": "4.0.0",
-  "description": "Game Tiem Boi Huyen Bi 3D",
+  "version": "1.0.0",
+  "description": "Game Tiệm Bói Huyền Bí 3D TikTok LIVE",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "ws": "^8.18.0",
-    "openai": "^4.77.0",
-    "tiktok-live-connector": "^2.1.0"
+    "openai": "^4.80.0",
+    "tiktok-live-events": "latest"
   }
 }
