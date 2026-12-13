@@ -7,59 +7,201 @@
 <title>Tiệm Bói Huyền Bí 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10091e;color:#fff;font-family:Arial;text-align:center}
-header{padding:18px;background:#211333;color:#f5d68b;font-size:23px;font-weight:bold}
-#scene{height:55vh;min-height:300px;background:radial-gradient(circle,#54316b,#10091e);display:flex;align-items:center;justify-content:center}
-.wizard{font-size:110px;animation:float 2s infinite ease-in-out}
-@keyframes float{50%{transform:translateY(-15px)}}
-.panel{padding:18px}
-input{width:90%;padding:14px;border-radius:12px;border:1px solid #b88bff;background:#211333;color:white;font-size:16px}
-button{padding:13px 22px;margin:10px;border:0;border-radius:12px;background:#c99b52;color:#160d20;font-weight:bold}
-#answer{margin:15px;padding:16px;background:#211333;border-radius:12px;min-height:60px}
+body{margin:0;background:#10091e;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px;background:#211333;color:#f5d68b;
+font-size:22px;font-weight:bold;text-align:center}
+#scene{height:260px;background:radial-gradient(circle,#68417e,#10091e);
+display:flex;align-items:center;justify-content:center}
+.wizard{font-size:100px;animation:float 2s infinite ease-in-out}
+@keyframes float{50%{transform:translateY(-13px)}}
+.panel{padding:15px;max-width:650px;margin:auto}
+.card{background:#211333;border:1px solid #76518e;
+border-radius:15px;padding:16px;margin:14px 0}
+h3{color:#f5d68b;margin-top:0}
+input{width:100%;padding:13px;margin:7px 0;
+border-radius:10px;border:1px solid #b88bff;
+background:#160e24;color:white;font-size:16px}
+button{padding:12px 15px;margin:5px 3px;border:0;
+border-radius:10px;background:#c99b52;color:#160d20;
+font-weight:bold;font-size:14px}
+button.secondary{background:#76518e;color:white}
+button.danger{background:#a63e53;color:white}
+button:disabled{opacity:.5}
+#answer{background:#160e24;padding:14px;border-radius:10px;
+min-height:55px;line-height:1.6;white-space:pre-wrap}
+.guest{background:#160e24;padding:12px;border-radius:10px;
+margin:8px 0;text-align:left}
+.muted{color:#c4b4d5;font-size:13px}
+#status{color:#9ee6a5;text-align:center}
+.empty{color:#c4b4d5;padding:12px}
 </style>
 </head>
 <body>
+
 <header>🔮 TIỆM BÓI HUYỀN BÍ 3D</header>
+
 <div id="scene">
   <div class="wizard">🧙‍♂️</div>
 </div>
+
 <div class="panel">
-  <h3>✨ Thầy bói trẻ đang chờ bạn</h3>
-  <input id="question" placeholder="Nhập câu hỏi xem bói...">
-  <br>
-  <button onclick="ask()">🔮 Xem bói</button>
-  <div id="answer">Quả cầu pha lê đang chờ câu hỏi của bạn...</div>
-  <p id="status">Đang kiểm tra máy chủ...</p>
+
+  <div class="card">
+    <h3>✨ HỎI THẦY BÓI</h3>
+    <input id="nickname" maxlength="40"
+      placeholder="Tên của bạn...">
+    <input id="question" maxlength="1000"
+      placeholder="Nhập câu hỏi muốn hỏi thầy bói...">
+    <button id="askBtn" onclick="ask()">🔮 Gửi câu hỏi</button>
+    <div id="answer">Thầy bói đang chờ câu hỏi của bạn...</div>
+  </div>
+
+  <div class="card">
+    <h3>🎁 KHÁCH TẶNG QUÀ</h3>
+    <p class="muted">Khu vực thử nghiệm nhận quà và đưa khách vào hàng chờ.</p>
+    <input id="giftName" placeholder="Tên khách tặng quà...">
+    <input id="giftType" placeholder="Tên món quà..." value="Hoa hồng">
+    <input id="diamonds" type="number" min="0"
+      placeholder="Số kim cương..." value="1">
+    <button onclick="sendGift()">🎁 Tặng quà thử</button>
+    <p class="muted">Đây là quà thử nghiệm, chưa phải quà TikTok LIVE thật.</p>
+  </div>
+
+  <div class="card">
+    <h3>👑 KHÁCH ĐANG ĐƯỢC XEM BÓI</h3>
+    <div id="currentGuest" class="empty">Chưa có khách nào.</div>
+    <button onclick="nextGuest()">📢 Gọi khách tiếp theo</button>
+    <button class="secondary" onclick="finishGuest()">✅ Kết thúc lượt</button>
+  </div>
+
+  <div class="card">
+    <h3>📜 DANH SÁCH KHÁCH ĐỢI</h3>
+    <div id="queue"><div class="empty">Chưa có khách trong hàng chờ.</div></div>
+    <button class="danger" onclick="clearQueue()">🗑 Xóa hàng chờ</button>
+  </div>
+
+  <p id="status">Đang kết nối máy chủ...</p>
 </div>
+
 <script>
-async function ask(){
- const question=document.getElementById("question").value;
- if(!question.trim())return;
- document.getElementById("answer").innerText="Thầy bói đang xem quả cầu pha lê...";
- try{
-  const r=await fetch("/api/ask",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({question,nickname:"Khách"})
+async function api(url, data){
+  const response = await fetch(url,{
+    method: data ? "POST" : "GET",
+    headers: {"Content-Type":"application/json"},
+    body: data ? JSON.stringify(data) : undefined
   });
-  const d=await r.json();
-  document.getElementById("answer").innerText=d.message||d.error;
- }catch(e){
-  document.getElementById("answer").innerText="Không kết nối được máy chủ.";
- }
+
+  const result = await response.json();
+  if(!response.ok) throw new Error(result.error || "Có lỗi xảy ra");
+  return result;
 }
+
+async function ask(){
+  const nickname = document.getElementById("nickname").value.trim() || "Khách";
+  const question = document.getElementById("question").value.trim();
+  const answer = document.getElementById("answer");
+  const btn = document.getElementById("askBtn");
+
+  if(!question){
+    answer.innerText = "Bạn hãy nhập câu hỏi trước nhé!";
+    return;
+  }
+
+  btn.disabled = true;
+  answer.innerText = "🔮 Thầy bói đang nhìn vào quả cầu pha lê...";
+
+  try{
+    const data = await api("/api/fortune",{
+      question: "Người hỏi tên "+nickname+". Câu hỏi: "+question
+    });
+    answer.innerText = data.answer || data.error || "Thầy bói chưa có câu trả lời.";
+  }catch(e){
+    answer.innerText = "Không hỏi được thầy bói: "+e.message;
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function sendGift(){
+  const username = document.getElementById("giftName").value.trim() || "Khách";
+  const giftName = document.getElementById("giftType").value.trim() || "Quà tặng";
+  const diamonds = Number(document.getElementById("diamonds").value) || 0;
+
+  try{
+    await api("/api/gift",{username,giftName,diamonds});
+    document.getElementById("giftName").value = "";
+    await check();
+    alert("Đã thêm khách vào hàng chờ thử nghiệm!");
+  }catch(e){
+    alert("Không gửi được quà thử: "+e.message);
+  }
+}
+
+async function nextGuest(){
+  try{
+    await api("/api/next",{});
+    await check();
+  }catch(e){alert(e.message);}
+}
+
+async function finishGuest(){
+  try{
+    await api("/api/finish",{});
+    await check();
+  }catch(e){alert(e.message);}
+}
+
+async function clearQueue(){
+  if(!confirm("Bạn có chắc muốn xóa toàn bộ hàng chờ?")) return;
+  try{
+    await api("/api/clear",{});
+    await check();
+  }catch(e){alert(e.message);}
+}
+
 async function check(){
- try{
-  const r=await fetch("/api/status");
-  const d=await r.json();
-  document.getElementById("status").innerText=
-   "Máy chủ: "+d.liveStatus+" | Hàng đợi: "+d.queueLength;
- }catch(e){
-  document.getElementById("status").innerText="Chưa kết nối máy chủ";
- }
+  try{
+    const data = await api("/api/status");
+
+    document.getElementById("status").innerText =
+      "🟢 Máy chủ đang hoạt động | Hàng chờ: "+data.queue.length+
+      " | TikTok: "+data.tiktokStatus;
+
+    const current = document.getElementById("currentGuest");
+    if(data.currentGuest){
+      const g = data.currentGuest;
+      current.innerHTML = "";
+      const div = document.createElement("div");
+      div.className = "guest";
+      div.textContent = "👤 "+g.username+" | 🎁 "+g.giftName+
+        " | 💎 "+g.diamonds;
+      current.appendChild(div);
+    }else{
+      current.innerText = "Chưa có khách nào.";
+    }
+
+    const queue = document.getElementById("queue");
+    queue.innerHTML = "";
+
+    if(!data.queue.length){
+      queue.innerText = "Chưa có khách trong hàng chờ.";
+    }else{
+      data.queue.forEach((g,index)=>{
+        const div = document.createElement("div");
+        div.className = "guest";
+        div.textContent = (index+1)+". "+g.username+
+          " | 🎁 "+g.giftName+" | 💎 "+g.diamonds;
+        queue.appendChild(div);
+      });
+    }
+  }catch(e){
+    document.getElementById("status").innerText =
+      "🔴 Chưa kết nối được máy chủ";
+  }
 }
+
 check();
-setInterval(check,5000);
+setInterval(check,3000);
 </script>
 </body>
 </html>
