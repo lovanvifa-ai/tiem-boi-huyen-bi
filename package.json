@@ -1,3 +1,4 @@
+
 {
   "name": "tiem-boi-huyen-bi-3d",
   "version": "1.0.0",
@@ -10,9 +11,9 @@
     "node": ">=20"
   },
   "dependencies": {
-    "dependencies": {
-  "express": "^4.21.2",
-  "ws": "^8.18.0",
-  "openai": "^4.80.0",
-  "tiktok-live-connector": "^2.6.0"
+    "express": "^4.21.2",
+    "ws": "^8.18.0",
+    "openai": "^4.80.0",
+    "tiktok-live-connector": "^2.6.0"
+  }
 }
