@@ -1,6 +1,8 @@
+
 {
   "name": "tiem-boi-huyen-bi",
-  "version": "2.0.0",
+  "version": "3.0.0",
+  "description": "Tiem Boi Huyen Bi 3D TikTok LIVE",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -10,5 +12,8 @@
   },
   "dependencies": {
     "express": "^4.21.2",
-    "tiktok-live-connector": "^2.6.0"
+    "tiktok-live-connector": "^2.6.0",
+    "ws": "^8.18.0",
+    "openai": "^4.77.0"
   }
+}
